@@ -1,14 +1,13 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+pub mod ipc_server;
+pub mod ipc_client;
+pub mod serialization;
+pub mod compression;
+pub mod framing;
+pub mod metrics;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub use ipc_server::IpcServer;
+pub use ipc_client::IpcClient;
+pub use serialization::MessageSerializer;
+pub use compression::MessageCompressor;
+pub use framing::FrameCodec;
+pub use metrics::NetworkMetrics;
