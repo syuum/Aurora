@@ -38,3 +38,25 @@ ratatui = "0.30.2"
 crossterm = "0.29"
 
 image = "0.25"
+
+walkdir = "2"
+
+git2 = "0.29"
+
+notify = "7"
+
+lru = "0.12"
+
+sysinfo = "0.32"
+
+battery = "0.8"
+
+docker-api = "0.15"
+
+pulldown-cmark = "0.12"
+
+comrak = "0.24"
+
+regex = "1"
+
+unicode-width = "0.2"
