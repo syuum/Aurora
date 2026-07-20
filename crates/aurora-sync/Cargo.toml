@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 aurora-core = { path = "../aurora-core" }
-autilus-remote = { path = "../aurora-remote" }
+aurora-remote = { path = "../aurora-remote" }
 tokio = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
