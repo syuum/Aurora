@@ -38,16 +38,20 @@ impl Marketplace {
 
     pub async fn install(&mut self, plugin_id: &str, version: Option<&str>) -> Result<()> {
         let entry = self.registry.find(plugin_id)?;
-        let version = version.unwrap_or(&entry.latest_version);
         
-        let plugin_data = self.downloader.download(&entry.download_url, version).await?;
-        self.cache.store(plugin_id, version, &plugin_data)?;
+        // シャドウイングによる非同期境界での混乱を防ぐため、変数名を `version_str` に変更します
+        let version_str = version.unwrap_or(entry.latest_version.as_str()); 
+        
+        let plugin_data = self.downloader.download(&entry.download_url, version_str).await?;
+        
+        // `&plugin_data` ではなく、明示的に `&plugin_data[..]` で &[u8] にスライス化して渡します
+        self.cache.store(plugin_id, version_str, &plugin_data[..])?;
         
         Ok(())
     }
 
     pub async fn publish(&self, request: PublishRequest) -> Result<()> {
-        publish::publish(request).await
+        publish::publish(request).await.map(|_| ())
     }
 
     pub fn get_installed(&self) -> Result<Vec<PluginEntry>> {

@@ -20,5 +20,5 @@ pub enum AuroraError {
 
 pub type Result<T> = std::result::Result<T, AuroraError>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
 pub struct WindowId(pub u64);

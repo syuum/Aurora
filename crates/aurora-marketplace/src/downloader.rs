@@ -1,49 +1,69 @@
-use aurora_core::error::Result;
+use aurora_core::{AuroraError, error::Result}; // AuroraError をインポートします
 use reqwest::Client;
-use sha2::{Sha256, Digest};
-use std::io::Write;
+use serde::Deserialize;
+use std::path::Path;
 
-pub struct Downloader {
-    client: Client,
+#[derive(Debug, Clone, Deserialize)]
+pub struct GitHubRelease {
+    pub tag_name: String,
+    pub assets: Vec<GitHubAsset>,
+    pub body: String,
+    pub created_at: String,
 }
 
-impl Downloader {
-    pub fn new() -> Self {
+#[derive(Debug, Clone, Deserialize)]
+pub struct GitHubAsset {
+    pub name: String,
+    pub browser_download_url: String,
+    pub size: u64,
+}
+
+pub struct Repository {
+    client: Client,
+    base_url: String,
+}
+
+impl Repository {
+    pub fn new(base_url: String) -> Self {
         Self {
             client: Client::new(),
+            base_url,
         }
     }
 
-    pub async fn download(&self, url: &str, _version: &str) -> Result<Vec<u8>> {
-        let response = self.client.get(url).send().await?;
-        let data = response.bytes().await?.to_vec();
-        Ok(data)
-    }
-
-    pub async fn download_with_checksum(
-        &self,
-        url: &str,
-        expected_sha256: &str,
-    ) -> Result<Vec<u8>> {
-        let data = self.download(url, "").await?;
+    pub async fn fetch_plugin(&self, owner: &str, repo: &str, version: &str) -> Result<Vec<u8>> {
+        let url = format!(
+            "https://api.github.com/repos/{}/{}/releases/tags/{}",
+            owner, repo, version
+        );
         
-        let mut hasher = Sha256::new();
-        hasher.update(&data);
-        let result = hasher.finalize();
-        let checksum = format!("{:x}", result);
-
-        if checksum != expected_sha256 {
-            return Err(aurora_core::error::AuroraError::Plugin(
-                format!("Checksum mismatch: expected {}, got {}", expected_sha256, checksum),
-            ));
+        // エラーハンドリングを追加
+        let response = self.client.get(&url).send().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let release: GitHubRelease = response.json().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        
+        if let Some(asset) = release.assets.iter().find(|a| a.name.ends_with(".aurora")) {
+            // エラーハンドリングを追加
+            let data = self.client.get(&asset.browser_download_url).send().await
+                .map_err(|e| AuroraError::Plugin(e.to_string()))?
+                .bytes().await
+                .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+            Ok(data.to_vec())
+        } else {
+            Err(AuroraError::Plugin(
+                "No .aurora asset found".to_string(),
+            ))
         }
-
-        Ok(data)
     }
 
-    pub fn calculate_checksum(data: &[u8]) -> String {
-        let mut hasher = Sha256::new();
-        hasher.update(data);
-        format!("{:x}", hasher.finalize())
+    pub async fn list_releases(&self, owner: &str, repo: &str) -> Result<Vec<GitHubRelease>> {
+        let url = format!("https://api.github.com/repos/{}/{}/releases", owner, repo);
+        // エラーハンドリングを追加
+        let response = self.client.get(&url).send().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let releases = response.json().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        Ok(releases)
     }
 }

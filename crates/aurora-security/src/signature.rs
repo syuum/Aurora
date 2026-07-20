@@ -1,7 +1,7 @@
 use aurora_core::error::{Result, AuroraError};
 use rsa::{RsaPublicKey, RsaPrivateKey, Pkcs1v15Sign};
 use rsa::pss::BlindedSigningKey;
-use sha2::Sha256;
+use sha2::{Sha256, Digest};
 use base64::{Engine, engine::general_purpose};
 use std::str;
 
@@ -50,7 +50,8 @@ pub struct SignatureSigner {
 
 impl SignatureSigner {
     pub fn new(private_key_pem: &str) -> Result<Self> {
-        let private_key = RsaPrivateKey::new(&mut rand::thread_rng(), 2048)
+        // &mut rand::rng() や thread_rng() ではなく、rsa::rand_core::OsRng を直接使用
+        let private_key = RsaPrivateKey::new(&mut rsa::rand_core::OsRng, 2048)
             .map_err(|e| AuroraError::Plugin(format!("Failed to create private key: {}", e)))?;
         
         Ok(Self { private_key })

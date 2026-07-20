@@ -22,6 +22,7 @@ impl DockerWidget {
     }
 }
 
+#[async_trait::async_trait]
 impl Widget for DockerWidget {
     fn title(&self) -> &str {
         "Docker"

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use aurora_core::Result;
 
-use crate::schema::WorkspaceSnapshot;
+use crate::schema::{WorkspaceSnapshot, SavedWindow, DockState};
 
 /// Workspaceの保存/読込/一覧管理を行う。
 /// 「ワンクリックで復元」の要件は、上位層(aurora-shell)が

@@ -46,7 +46,7 @@ pub fn search(registry: &Registry, query: SearchQuery) -> Result<Vec<SearchResul
     for entry in registry.list() {
         // Apply filters
         if let Some(ref keyword) = query.keyword {
-            if !matches_keyword(entry, keyword) {
+            if !matches_keyword(&entry, keyword) {
                 continue;
             }
         }

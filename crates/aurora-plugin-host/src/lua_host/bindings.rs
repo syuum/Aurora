@@ -14,7 +14,7 @@ pub fn install_aurora_api(
     plugin_id: String,
     granted: Vec<Capability>,
     event_bus: EventBus,
-) -> Result<()> {
+) -> mlua::Result<()> {
     let aurora_table = lua.create_table()?;
 
     // --- notify ---
@@ -76,7 +76,7 @@ pub const LUA_ON_EVENT: &str = "on_event";
 pub const LUA_ON_UNLOAD: &str = "on_unload";
 
 /// スクリプトが該当関数をグローバルに定義しているかを取得するヘルパー。
-pub fn get_global_fn<'lua>(lua: &'lua Lua, name: &str) -> Option<mlua::Function<'lua>> {
+pub fn get_global_fn(lua: &Lua, name: &str) -> Option<mlua::Function> {
     let globals: Table = lua.globals();
-    globals.get::<_, mlua::Function>(name).ok()
+    globals.get::<mlua::Function>(name).ok() 
 }

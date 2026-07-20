@@ -78,7 +78,7 @@ impl LuaPlugin {
 
     pub fn call_on_load(&self) -> Result<()> {
         if let Some(f) = get_global_fn(&self.lua, LUA_ON_LOAD) {
-            f.call::<_, ()>(()).map_err(|e| HostError::LoadFailed(format!("on_load: {e}")))?;
+            f.call::<()>(()).map_err(|e| HostError::LoadFailed(format!("on_load: {e}")))?; // `<()>` に修正
         }
         Ok(())
     }
@@ -86,14 +86,14 @@ impl LuaPlugin {
     pub fn call_on_event(&self, event: &Event) -> Result<()> {
         if let Some(f) = get_global_fn(&self.lua, LUA_ON_EVENT) {
             let json = serde_json::to_string(event).unwrap_or_default();
-            f.call::<_, ()>(json).map_err(|e| HostError::LoadFailed(format!("on_event: {e}")))?;
+            f.call::<()>(json).map_err(|e| HostError::LoadFailed(format!("on_event: {e}")))?; // `<()>` に修正
         }
         Ok(())
     }
 
     pub fn call_on_unload(&self) -> Result<()> {
         if let Some(f) = get_global_fn(&self.lua, LUA_ON_UNLOAD) {
-            f.call::<_, ()>(()).map_err(|e| HostError::LoadFailed(format!("on_unload: {e}")))?;
+            f.call::<()>(()).map_err(|e| HostError::LoadFailed(format!("on_unload: {e}")))?; // `<()>` に修正
         }
         Ok(())
     }

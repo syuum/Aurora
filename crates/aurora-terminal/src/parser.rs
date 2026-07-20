@@ -66,9 +66,8 @@ fn ansi_16_to_rgb(code: u8) -> (u8, u8, u8) {
 pub fn feed(grid: &mut TermGrid, style: &mut Style, bytes: &[u8]) {
     let mut parser = Parser::new();
     let mut performer = TermPerformer { grid, current_style: style.clone() };
-    for &b in bytes {
-        parser.advance(&mut performer, b);
-    }
+    // bytes スライスをそのまま直接渡します
+    parser.advance(&mut performer, bytes); 
     *style = performer.current_style;
 }
 

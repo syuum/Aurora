@@ -19,38 +19,38 @@ pub fn install_aurora_api(
     granted: Vec<Capability>,
     event_bus: EventBus,
 ) {
+    // 参照を 'static にリークさせ、Copy な参照型に変換します
+    let plugin_id: &'static String = Box::leak(Box::new(plugin_id));
+    let granted: &'static Vec<Capability> = Box::leak(Box::new(granted));
+    let event_bus: &'static EventBus = Box::leak(Box::new(event_bus));
+
     // --- notify ---
-    let notify_plugin_id = plugin_id.clone();
-    let notify_granted = granted.clone();
-    let notify_bus = event_bus.clone();
     let notify_fn = NativeFunction::from_copy_closure(move |_this, args, _ctx| {
-        if !notify_granted.contains(&Capability::Notification) {
+        if !granted.contains(&Capability::Notification) {
             return Err(boa_engine::JsNativeError::typ()
-                .with_message(format!("{notify_plugin_id}: Notification capability not granted"))
+                .with_message(format!("{plugin_id}: Notification capability not granted"))
                 .into());
         }
         let title = args.get_or_undefined(0).to_string(_ctx)?.to_std_string_escaped();
         let body = args.get_or_undefined(1).to_string(_ctx)?.to_std_string_escaped();
 
-        notify_bus.publish(aurora_core::Event::Notification(aurora_core::NotificationPayload {
+        event_bus.publish(aurora_core::Event::Notification(aurora_core::NotificationPayload {
             title,
             body,
-            source_plugin: Some(notify_plugin_id.clone()),
+            source_plugin: Some(plugin_id.clone()),
         }));
         Ok(JsValue::undefined())
     });
 
     // --- publish(topic, json_string) ---
-    let publish_plugin_id = plugin_id.clone();
-    let publish_bus = event_bus.clone();
     let publish_fn = NativeFunction::from_copy_closure(move |_this, args, _ctx| {
         let topic = args.get_or_undefined(0).to_string(_ctx)?.to_std_string_escaped();
         let json_str = args.get_or_undefined(1).to_string(_ctx)?.to_std_string_escaped();
         let payload: serde_json::Value =
             serde_json::from_str(&json_str).unwrap_or(serde_json::Value::String(json_str));
 
-        publish_bus.publish(aurora_core::Event::Custom {
-            source: publish_plugin_id.clone(),
+        event_bus.publish(aurora_core::Event::Custom {
+            source: plugin_id.clone(),
             topic,
             payload,
         });
@@ -58,10 +58,9 @@ pub fn install_aurora_api(
     });
 
     // --- log(message) ---
-    let log_plugin_id = plugin_id.clone();
     let log_fn = NativeFunction::from_copy_closure(move |_this, args, _ctx| {
         let msg = args.get_or_undefined(0).to_string(_ctx)?.to_std_string_escaped();
-        println!("[js:{log_plugin_id}] {msg}");
+        println!("[js:{plugin_id}] {msg}");
         Ok(JsValue::undefined())
     });
 

@@ -45,8 +45,8 @@ pub async fn publish(request: PublishRequest) -> Result<PublishResponse> {
 
     Ok(PublishResponse {
         success: true,
-        plugin_id: request.metadata.id,
+        plugin_id: request.metadata.id.clone(),
         version: request.metadata.version,
-        url: format!("https://marketplace.aurora-tde.org/plugins/{}", request.metadata.id),
+        url: format!("https://marketplace.aurora-tde.org/plugins/{}", request.metadata.id.clone()),
     })
 }

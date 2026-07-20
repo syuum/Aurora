@@ -2,7 +2,6 @@ pub mod client;
 pub mod server;
 pub mod tunnel;
 pub mod proxy;
-pub mod window_sync;
 pub mod session;
 pub mod auth;
 pub mod compression;

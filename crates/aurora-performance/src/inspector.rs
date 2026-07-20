@@ -1,7 +1,7 @@
 pub struct Inspector;
 
 impl Inspector {
-    pub fn display_stats(stats: &crate::lib::ProfileResult) {
+    pub fn display_stats(stats: &crate::ProfileResult) {
         println!("\n=== Performance Report ===");
         println!("Duration: {:.2}ms", stats.duration_ms);
         println!("CPU Usage: {:.1}%", stats.cpu_usage);
@@ -9,7 +9,7 @@ impl Inspector {
         println!("=========================\n");
     }
 
-    pub fn export_json(stats: &crate::lib::ProfileResult) -> String {
+    pub fn export_json(stats: &crate::ProfileResult) -> String  {
         serde_json::json!({
             "duration_ms": stats.duration_ms,
             "cpu_usage": stats.cpu_usage,

@@ -6,7 +6,6 @@ pub mod latex;
 
 pub use viewer::MarkdownViewer;
 pub use parser::Document;
-pub use renderer::MarkdownRenderer;
 
 use serde::{Deserialize, Serialize};
 

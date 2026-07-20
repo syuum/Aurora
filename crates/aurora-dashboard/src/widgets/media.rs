@@ -21,6 +21,7 @@ impl MediaWidget {
     }
 }
 
+#[async_trait::async_trait]
 impl Widget for MediaWidget {
     fn title(&self) -> &str {
         "Media"

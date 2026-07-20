@@ -10,7 +10,7 @@ pub fn create_sandboxed_lua() -> Result<Lua> {
     // StdLibのビットフラグで許可するライブラリを絞る。
     // TABLE/STRING/MATH等の「計算用」ライブラリのみ許可し、
     // IO/OS(ファイル直接操作・環境変数・プロセス起動)は完全除外。
-    let libs = StdLib::TABLE | StdLib::STRING | StdLib::MATH | StdLib::BIT | StdLib::UTF8;
+    let libs = StdLib::TABLE | StdLib::STRING | StdLib::MATH | StdLib::UTF8;
 
     let lua = Lua::new_with(libs, mlua::LuaOptions::new())
         .map_err(|e| HostError::LoadFailed(format!("lua init failed: {e}")))?;

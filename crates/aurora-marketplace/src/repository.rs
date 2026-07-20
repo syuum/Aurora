@@ -1,4 +1,4 @@
-use aurora_core::error::Result;
+use aurora_core::{AuroraError, error::Result}; // AuroraError を追加
 use reqwest::Client;
 use serde::Deserialize;
 use std::path::Path;
@@ -37,14 +37,20 @@ impl Repository {
             owner, repo, version
         );
         
-        let response = self.client.get(&url).send().await?;
-        let release: GitHubRelease = response.json().await?;
+        // .map_err(|e| AuroraError::Plugin(e.to_string()))? でエラーを変換
+        let response = self.client.get(&url).send().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let release: GitHubRelease = response.json().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
         
         if let Some(asset) = release.assets.iter().find(|a| a.name.ends_with(".aurora")) {
-            let data = self.client.get(&asset.browser_download_url).send().await?.bytes().await?;
+            let data = self.client.get(&asset.browser_download_url).send().await
+                .map_err(|e| AuroraError::Plugin(e.to_string()))?
+                .bytes().await
+                .map_err(|e| AuroraError::Plugin(e.to_string()))?;
             Ok(data.to_vec())
         } else {
-            Err(aurora_core::error::AuroraError::Plugin(
+            Err(AuroraError::Plugin(
                 "No .aurora asset found".to_string(),
             ))
         }
@@ -52,7 +58,10 @@ impl Repository {
 
     pub async fn list_releases(&self, owner: &str, repo: &str) -> Result<Vec<GitHubRelease>> {
         let url = format!("https://api.github.com/repos/{}/{}/releases", owner, repo);
-        let response = self.client.get(&url).send().await?;
-        Ok(response.json().await?)
+        let response = self.client.get(&url).send().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let releases = response.json().await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        Ok(releases)
     }
 }

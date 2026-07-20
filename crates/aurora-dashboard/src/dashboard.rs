@@ -20,13 +20,13 @@ pub struct DashboardWindow {
 impl DashboardWindow {
     pub fn new(id: WindowId, config: DashboardConfig) -> Self {
         let widgets: Vec<Box<dyn Widget + Send>> = vec![
-            Box::new(CpuWidget::new()),
-            Box::new(MemoryWidget::new()),
-            Box::new(DiskWidget::new()),
-            Box::new(BatteryWidget::new()),
-            Box::new(DockerWidget::new()),
-            Box::new(GitWidget::new()),
-            Box::new(MediaWidget::new()),
+            Box::new(CpuWidget::new()) as Box<dyn Widget + Send>,
+            Box::new(MemoryWidget::new()) as Box<dyn Widget + Send>,
+            Box::new(DiskWidget::new()) as Box<dyn Widget + Send>,
+            Box::new(BatteryWidget::new()) as Box<dyn Widget + Send>,
+            Box::new(DockerWidget::new()) as Box<dyn Widget + Send>,
+            Box::new(GitWidget::new()) as Box<dyn Widget + Send>,
+            Box::new(MediaWidget::new()) as Box<dyn Widget + Send>,
         ];
 
         Self {

@@ -13,15 +13,6 @@ impl Default for Cell {
     }
 }
 
-impl PartialEq for Style {
-    fn eq(&self, other: &Self) -> bool {
-        self.fg == other.fg
-            && self.bg == other.bg
-            && self.bold == other.bold
-            && self.italic == other.italic
-    }
-}
-
 /// 画面全体を表すセルバッファ。前フレームとの比較対象になる「状態そのもの」。
 /// Virtual DOMを使わず、このバッファ自体が唯一の真実(single source of truth)。
 #[derive(Debug, Clone)]

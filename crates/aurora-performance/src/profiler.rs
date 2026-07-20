@@ -23,14 +23,14 @@ impl Profiler {
         self.measurements.clear();
     }
 
-    pub fn stop(&mut self) -> crate::lib::ProfileResult {
+    pub fn stop(&mut self) -> crate::ProfileResult {
         let duration = if let Some(start) = self.start_time {
             start.elapsed()
         } else {
             Duration::ZERO
         };
 
-        crate::lib::ProfileResult {
+        crate::ProfileResult {
             duration_ms: duration.as_secs_f64() * 1000.0,
             cpu_usage: Self::get_cpu_usage(),
             memory_mb: Self::get_memory_usage(),
