@@ -1,0 +1,21 @@
+[package]
+name = "aurora-cli"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "aurora"
+path = "src/main.rs"
+
+[dependencies]
+aurora-core = { path = "../aurora-core" }
+aurora-marketplace = { path = "../aurora-marketplace" }
+aurora-security = { path = "../aurora-security" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+colored = { workspace = true }
+dirs = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
