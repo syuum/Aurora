@@ -1,6 +1,7 @@
 use crate::device::GpuDevice;
 use crate::error::Result;
-use crate::lib::DrawCommand;
+// クレートルート (lib.rs) から直接インポートするように修正します
+use crate::DrawCommand;
 
 pub struct Batch {
     commands: Vec<DrawCommand>,

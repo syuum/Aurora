@@ -14,3 +14,6 @@ battery = { workspace = true }
 docker-api = { workspace = true }
 git2 = { workspace = true }
 tracing = { workspace = true }
+num_cpus = { workspace = true }
+async-trait.workspace = true
+dirs.workspace = true

@@ -20,7 +20,8 @@ use aurora_core::{
     error::Result,
 };
 
-pub trait Widget: Send {
+#[async_trait::async_trait]
+pub trait Widget {
     fn title(&self) -> &str;
     fn render(&self, area: Rect) -> Vec<DrawCommand>;
     async fn update(&mut self) -> Result<()>;

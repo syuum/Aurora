@@ -47,7 +47,8 @@ impl Framebuffer {
         self.height
     }
 
-    pub fn resize(&mut self, device: &GpuDevice, width: u32, height: u32) -> Result<()> {
+    // resize を非同期関数 (async fn) に修正します
+    pub async fn resize(&mut self, device: &GpuDevice, width: u32, height: u32) -> Result<()> {
         *self = Self::new(device, width, height).await?;
         Ok(())
     }

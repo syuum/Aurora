@@ -1,26 +1,27 @@
-pub mod device;
-pub mod buffer;
-pub mod texture;
-pub mod shader;
-pub mod pipeline;
-pub mod framebuffer;
-pub mod postprocessing;
 pub mod batch;
-pub mod profiler;
+pub mod buffer;
+pub mod device;
 pub mod error;
+pub mod framebuffer;
+pub mod pipeline;
+pub mod postprocessing;
+pub mod profiler;
+pub mod shader;
+pub mod texture;
 
-pub use device::GpuDevice;
-pub use buffer::{VertexBuffer, UniformBuffer};
-pub use texture::Texture;
-pub use shader::{Shader, ShaderCompiler};
-pub use pipeline::RenderPipeline;
-pub use framebuffer::Framebuffer;
-pub use postprocessing::PostProcessor;
 pub use batch::BatchBuilder;
-pub use profiler::GpuProfiler;
+pub use buffer::{UniformBuffer, VertexBuffer};
+pub use device::GpuDevice;
 pub use error::{GpuError, Result};
+pub use framebuffer::Framebuffer;
+pub use pipeline::RenderPipeline;
+pub use postprocessing::PostProcessor;
+pub use profiler::GpuProfiler;
+pub use shader::{Shader, ShaderCompiler};
+pub use texture::Texture;
 
-use aurora_core::error::Result as CoreResult;
+// AuroraError も一緒にインポートします
+use aurora_core::error::{AuroraError, Result as CoreResult};
 
 /// GPU レンダリングエンジン
 pub struct GpuRenderer {
@@ -33,10 +34,18 @@ pub struct GpuRenderer {
 
 impl GpuRenderer {
     pub async fn new() -> CoreResult<Self> {
-        let device = GpuDevice::new().await?;
-        let pipeline = RenderPipeline::new(&device).await?;
-        let framebuffer = Framebuffer::new(&device, 1920, 1080).await?;
-        let post_processor = PostProcessor::new(&device)?;
+        // 各呼び出しに `.map_err` を追加して AuroraError::Plugin に変換します
+        let device = GpuDevice::new()
+            .await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let pipeline = RenderPipeline::new(&device)
+            .await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let framebuffer = Framebuffer::new(&device, 1920, 1080)
+            .await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        let post_processor =
+            PostProcessor::new(&device).map_err(|e| AuroraError::Plugin(e.to_string()))?;
         let profiler = GpuProfiler::new();
 
         Ok(Self {
@@ -51,12 +60,20 @@ impl GpuRenderer {
     pub async fn render_frame(&mut self, commands: Vec<DrawCommand>) -> CoreResult<Vec<u8>> {
         let _scope = self.profiler.scope("render_frame");
 
+        // 実行時のエラー処理も同様に変換します
         let batch = BatchBuilder::new(&self.device)
             .build_from_commands(commands)
-            .await?;
+            .await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
 
-        self.device.execute_batch(&batch).await?;
-        self.post_processor.apply(&self.device).await?;
+        self.device
+            .execute_batch(&batch)
+            .await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
+        self.post_processor
+            .apply(&self.device)
+            .await
+            .map_err(|e| AuroraError::Plugin(e.to_string()))?;
 
         Ok(vec![])
     }

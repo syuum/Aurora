@@ -16,6 +16,7 @@ impl BatteryWidget {
     }
 }
 
+#[async_trait::async_trait] 
 impl Widget for BatteryWidget {
     fn title(&self) -> &str {
         "Battery"
@@ -63,11 +64,12 @@ impl Widget for BatteryWidget {
         commands
     }
 
-    async fn update(&mut self) -> Result<()> {
+     async fn update(&mut self) -> Result<()> {
         match battery::Manager::new() {
             Ok(manager) => {
                 if let Ok(mut batteries) = manager.batteries() {
-                    if let Ok(Some(battery)) = batteries.next() {
+                    // パターンを `Some(Ok(battery))` に修正
+                    if let Some(Ok(battery)) = batteries.next() { 
                         self.stats = Some(BatteryStats {
                             percent: battery.energy_full_design().get::<battery::units::energy::watt_hour>() as f32,
                             time_to_empty: None,
@@ -77,9 +79,7 @@ impl Widget for BatteryWidget {
                     }
                 }
             }
-            Err(_) => {
-                // No battery support on this platform
-            }
+            Err(_) => {}
         }
         Ok(())
     }

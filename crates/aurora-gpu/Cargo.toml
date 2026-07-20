@@ -10,9 +10,10 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
-wgpu = "0.18"
-wgpu-types = "0.18"
-winit = "0.29"
+wgpu = "30.0.0"
+wgpu-types = "30.0.0"
+winit = "0.30.13"
 bytemuck = { version = "1.14", features = ["derive"] }
-glam = "0.25"
+glam = "0.33.2"
 chrono = { workspace = true }
+pollster = {workspace = true}

@@ -12,14 +12,14 @@ pub struct DashboardWindow {
     id: WindowId,
     config: DashboardConfig,
     layout: GridLayout,
-    widgets: Vec<Box<dyn Widget>>,
+    widgets: Vec<Box<dyn Widget + Send>>,
     stats: SystemStats,
     last_update: Instant,
 }
 
 impl DashboardWindow {
     pub fn new(id: WindowId, config: DashboardConfig) -> Self {
-        let widgets: Vec<Box<dyn Widget>> = vec![
+        let widgets: Vec<Box<dyn Widget + Send>> = vec![
             Box::new(CpuWidget::new()),
             Box::new(MemoryWidget::new()),
             Box::new(DiskWidget::new()),
@@ -99,7 +99,7 @@ impl AuroraWindow for DashboardWindow {
                     break;
                 }
 
-                let cell_rect = self.layout.cell_rect(col, row, area.w, area.h);
+                let cell_rect = self.layout.cell_rect(col, row, area.w as u16, area.h as u16);
                 if cell_rect.y as u16 + 2 > area.h as u16 {
                     break;
                 }
@@ -129,8 +129,8 @@ impl AuroraWindow for DashboardWindow {
         self.layout = GridLayout::new(Rect {
             x: 0,
             y: 0,
-            w: new_size.0 as u16,
-            h: new_size.1 as u16,
+            w: new_size.0 ,
+            h: new_size.1 ,
         });
     }
 }

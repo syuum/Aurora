@@ -4,7 +4,7 @@ use aurora_core::{
     window::Rect,
     error::Result,
 };
-use git2::Repository;
+use git2::{Repository, StatusOptions};
 use std::path::{Path, PathBuf};
 use std::fs;
 
@@ -69,29 +69,28 @@ fn get_git_statuses(path: &Path) -> Result<std::collections::HashMap<String, cra
     let mut statuses = std::collections::HashMap::new();
 
     if let Ok(repo) = Repository::discover(path) {
-        if let Ok(mut status_options) = git2::StatusOptions::new() {
-            status_options.include_untracked(true);
+        let mut opts = StatusOptions::new(); // 直接インスタンスを取得
+        opts.include_untracked(true);
 
-            if let Ok(statuses_iter) = repo.statuses(Some(&status_options)) {
-                for entry in statuses_iter.iter() {
-                    let status = entry.status();
-                    let path_str = entry.path().unwrap_or("").to_string();
-                    
-                    let git_status = if status.contains(git2::Status::IGNORED) {
-                        crate::git::GitStatus::Ignored
-                    } else if status.contains(git2::Status::WT_NEW) {
-                        crate::git::GitStatus::Untracked
-                    } else if status.contains(git2::Status::WT_MODIFIED)
-                        || status.contains(git2::Status::INDEX_MODIFIED)
-                    {
-                        crate::git::GitStatus::Modified
-                    } else {
-                        crate::git::GitStatus::Committed
-                    };
+        if let Ok(statuses_iter) = repo.statuses(Some(&mut opts)) {
+            for entry in statuses_iter.iter() {
+                let status = entry.status();
+                let path_str = entry.path().unwrap_or("").to_string();
+                
+                let git_status = if status.contains(git2::Status::IGNORED) {
+                    crate::git::GitStatus::Ignored
+                } else if status.contains(git2::Status::WT_NEW) {
+                    crate::git::GitStatus::Untracked
+                } else if status.contains(git2::Status::WT_MODIFIED)
+                    || status.contains(git2::Status::INDEX_MODIFIED)
+                {
+                    crate::git::GitStatus::Modified
+                } else {
+                    crate::git::GitStatus::Committed
+                };
 
-                    if let Some(name) = path_str.split('/').next() {
-                        statuses.insert(name.to_string(), git_status);
-                    }
+                if let Some(name) = path_str.split('/').next() {
+                    statuses.insert(name.to_string(), git_status);
                 }
             }
         }

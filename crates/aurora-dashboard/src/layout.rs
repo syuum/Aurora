@@ -1,3 +1,5 @@
+// --- 修正後のコード ---
+
 use aurora_core::window::Rect;
 use serde::{Deserialize, Serialize};
 
@@ -10,8 +12,9 @@ pub struct GridLayout {
 
 impl GridLayout {
     pub fn new(area: Rect) -> Self {
-        let cols = (area.w / 40).max(1);
-        let rows = (area.h / 10).max(1);
+        // area.w と area.h は u32 であるため、キャストします
+        let cols = ((area.w / 40).max(1)) as u16;
+        let rows = ((area.h / 10).max(1)) as u16;
         Self {
             cols,
             rows,
@@ -30,14 +33,15 @@ impl GridLayout {
     pub fn cell_rect(&self, col: u16, row: u16, total_width: u16, total_height: u16) -> Rect {
         let cell_w = self.cell_width(total_width);
         let cell_h = self.cell_height(total_height);
-        let x = col * (cell_w + self.spacing) as u16;
-        let y = row * (cell_h + self.spacing) as u16;
+        let x = col * (cell_w + self.spacing);
+        let y = row * (cell_h + self.spacing);
 
+        // Rect の w, h は u32 のため、cell_w, cell_h を u32 にキャストします
         Rect {
             x: x as i32,
             y: y as i32,
-            w: cell_w,
-            h: cell_h,
+            w: cell_w as u32,
+            h: cell_h as u32,
         }
     }
 }

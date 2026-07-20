@@ -14,7 +14,8 @@ impl Document {
 
         for event in parser {
             match event {
-                Event::Start(Tag::Heading(level, _, _)) => {
+                // 構造体パターンのため、`level` を取り出し他は `..` で省略します
+                Event::Start(Tag::Heading { level, .. }) => {
                     if let Some(BlockBuilder::Heading { mut content, level: _ }) = current_block.take() {
                         blocks.push(Block::Heading {
                             level: 1,

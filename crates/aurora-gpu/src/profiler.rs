@@ -32,11 +32,13 @@ impl GpuProfiler {
         ProfileGuard { profiler: self }
     }
 
-    pub fn get_stats(&self) -> crate::lib::GpuStats {
+    // crate::lib::GpuStats から crate::GpuStats に修正
+    pub fn get_stats(&self) -> crate::GpuStats {
         let total_time: Duration = self.scopes.values().map(|s| s.total_duration).sum();
         let call_count: u64 = self.scopes.values().map(|s| s.call_count).sum();
 
-        crate::lib::GpuStats {
+        // crate::lib::GpuStats から crate::GpuStats に修正
+        crate::GpuStats {
             fps: if total_time.as_secs_f32() > 0.0 {
                 call_count as f32 / total_time.as_secs_f32()
             } else {

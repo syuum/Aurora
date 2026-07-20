@@ -5,7 +5,7 @@ use aurora_core::{
     window::Rect,
     error::Result,
 };
-use sysinfo::{System, SystemExt};
+use sysinfo::System;
 
 pub struct MemoryWidget {
     stats: MemoryStats,
@@ -43,7 +43,7 @@ impl MemoryWidget {
         commands
     }
 }
-
+#[async_trait::async_trait]
 impl Widget for MemoryWidget {
     fn title(&self) -> &str {
         "Memory"
@@ -75,7 +75,7 @@ impl Widget for MemoryWidget {
             x: area.x,
             y: area.y + y as i32,
             w: area.w,
-            h: area.h - y,
+            h: area.h - y as u32,
         };
         commands.extend(self.render_bar(bar_area));
 

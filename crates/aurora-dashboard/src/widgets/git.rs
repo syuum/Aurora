@@ -35,7 +35,7 @@ impl GitWidget {
         count
     }
 }
-
+#[async_trait::async_trait]
 impl Widget for GitWidget {
     fn title(&self) -> &str {
         "Git"

@@ -6,7 +6,7 @@ use aurora_core::{
     error::Result,
 };
 use std::collections::VecDeque;
-use sysinfo::{System, SystemExt, ProcessorExt};
+use sysinfo::System;
 
 pub struct CpuWidget {
     stats: CpuStats,
@@ -59,7 +59,7 @@ impl CpuWidget {
         commands
     }
 }
-
+#[async_trait::async_trait]
 impl Widget for CpuWidget {
     fn title(&self) -> &str {
         "CPU"
@@ -88,7 +88,7 @@ impl Widget for CpuWidget {
             x: area.x,
             y: area.y + y as i32,
             w: area.w,
-            h: area.h - y,
+            h: area.h - y as u32,
         };
         commands.extend(self.render_graph(graph_area));
 
@@ -99,8 +99,8 @@ impl Widget for CpuWidget {
         let mut sys = System::new_all();
         sys.refresh_all();
 
-        let cpu_usage: f32 = sys.processors().iter().map(|p| p.cpu_usage()).sum::<f32>()
-            / sys.processors().len() as f32;
+        let cpu_usage: f32 = sys.cpus().iter().map(|p| p.cpu_usage()).sum::<f32>()
+            / sys.cpus().len() as f32;
         self.stats.usage_percent = cpu_usage;
 
         self.stats.history.push_back(cpu_usage);

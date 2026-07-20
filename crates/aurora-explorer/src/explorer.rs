@@ -11,15 +11,15 @@ use std::num::NonZeroUsize;
 use tracing::debug;
 
 pub struct ExplorerWindow {
-    id: WindowId,
-    root_path: PathBuf,
-    current_path: PathBuf,
-    entries: Vec<FileEntry>,
-    view_mode: ViewMode,
-    selected_index: usize,
-    preview_cache: LruCache<PathBuf, Preview>,
-    scroll_offset: usize,
-    clipboard: Vec<PathBuf>,
+    pub id: WindowId,
+    pub root_path: PathBuf,
+    pub current_path: PathBuf,
+    pub entries: Vec<FileEntry>,
+    pub view_mode: ViewMode,
+    pub selected_index: usize,
+    pub preview_cache: LruCache<PathBuf, Preview>,
+    pub scroll_offset: usize,
+    pub clipboard: Vec<PathBuf>,
 }
 
 impl ExplorerWindow {

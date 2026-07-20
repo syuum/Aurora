@@ -16,7 +16,7 @@ impl MetricsCollector {
     }
 
     pub fn get_cpu_usage(&self) -> f32 {
-        self.sys.global_cpu_info().cpu_usage()
+        self.sys.global_cpu_usage()
     }
 
     pub fn get_memory_usage(&self) -> MemoryMetrics {

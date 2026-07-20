@@ -5,7 +5,7 @@ use aurora_core::{
     window::Rect,
     error::Result,
 };
-use sysinfo::{System, SystemExt, DiskExt};
+use sysinfo::System;
 use std::collections::VecDeque;
 
 pub struct DiskWidget {
@@ -19,7 +19,7 @@ impl DiskWidget {
         }
     }
 }
-
+#[async_trait::async_trait]
 impl Widget for DiskWidget {
     fn title(&self) -> &str {
         "Disk"
@@ -72,16 +72,17 @@ impl Widget for DiskWidget {
     }
 
     async fn update(&mut self) -> Result<()> {
-        let mut sys = System::new_all();
-        sys.refresh_all();
-
         self.disks.clear();
-        for disk in sys.disks() {
+        
+        // sysinfo 30.0.0 の新しいAPIを使ってディスクリストを取得
+        let disks = sysinfo::Disks::new_with_refreshed_list();
+        
+        for disk in &disks {
             let total = disk.total_space();
             let available = disk.available_space();
             let used = total - available;
 
-            self.disks.push(DiskStats {
+            self.disks.push_back(DiskStats {
                 mount_point: disk.mount_point().to_string_lossy().to_string(),
                 total_bytes: total,
                 available_bytes: available,

@@ -12,18 +12,25 @@ impl GpuDevice {
     pub async fn new() -> Result<Self> {
         info!("Initializing GPU device");
 
+        // インスタンス記述子のフィールドをすべて指定します
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all(),
-            ..Default::default()
+            flags: wgpu::InstanceFlags::default(),
+            backend_options: wgpu::BackendOptions::default(),
+            memory_budget_thresholds: Default::default(),
+            display: Default::default(),
         });
 
+        // 戻り値が Result型 になっているため、Ok/Err でマッチングします
         match pollster::block_on(async {
             instance
                 .request_adapter(&wgpu::RequestAdapterOptions::default())
                 .await
         }) {
-            Some(adapter) => {
-                match pollster::block_on(adapter.request_device(&Default::default(), &Default::default())) {
+            Ok(adapter) => {
+                match pollster::block_on(
+                    adapter.request_device(&Default::default()),
+                ) {
                     Ok((device, queue)) => {
                         info!("GPU device initialized successfully");
                         Ok(Self {
@@ -42,8 +49,8 @@ impl GpuDevice {
                     }
                 }
             }
-            None => {
-                tracing::warn!("No GPU adapter found, falling back to CPU");
+            Err(e) => {
+                tracing::warn!("No GPU adapter found, falling back to CPU: {}", e);
                 Ok(Self {
                     device: None,
                     queue: None,
