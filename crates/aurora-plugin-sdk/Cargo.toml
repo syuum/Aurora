@@ -1,0 +1,9 @@
+[package]
+name = "aurora-plugin-sdk"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aurora-core = { path = "../aurora-core" }
+serde = { version = "1", features = ["derive"] }
+semver = { version = "1", features = ["serde"] }

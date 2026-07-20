@@ -1,0 +1,8 @@
+[package]
+name = "aurora-wm"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+aurora-core = { path = "../aurora-core" }
+aurora-renderer = { path = "../aurora-renderer" }
