@@ -1,2 +1,0 @@
-<event::_::<impl Deserialize<'de> for InputEvent>::deserialize::__Visitor<'de> as Visitor<'de>>::visit_enum::__Field
-<event::_::<impl Deserialize<'de> for event::Event>::deserialize::__Visitor<'de> as Visitor<'de>>::visit_enum::__Field
