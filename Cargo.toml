@@ -119,4 +119,8 @@ once_cell = "1.19"
 opt-level = 3
 lto = true
 codegen-units = 1
+<<<<<<< HEAD
 strip = true
+=======
+strip = true
+>>>>>>> 5a7c6ef49fcd893094584d827d74cc31671590b5
