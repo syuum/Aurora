@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 aurora-core = { path = "../aurora-core" }
-autilus-security = { path = "../aurora-security" }
+aurora-security = { path = "../aurora-security" }
 tokio = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -16,4 +16,4 @@ base64 = { workspace = true }
 tracing = { workspace = true }
 chrono = { workspace = true }
 zip = { workspace = true }
-walking = "2"
+walkdir = { workspace = true }
