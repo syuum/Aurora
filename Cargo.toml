@@ -41,73 +41,73 @@ image = "0.25"
 
 walkdir = "2"
 
-git2 = "0.29"
+git2 = "0.21.0"
 
-notify = "7"
+notify = "8.2.0"
 
-lru = "0.12"
+lru = "0.18.1"
 
-sysinfo = "0.32"
+sysinfo = "0.39.6"
 
-battery = "0.8"
+battery = "0.7.8"
 
-docker-api = "0.15"
+docker-api = "0.14.0"
 
-pulldown-cmark = "0.12"
+pulldown-cmark = "0.13.4"
 
-comrak = "0.24"
+comrak = "0.54.0"
 
 regex = "1"
 
 unicode-width = "0.2"
 
-reqwest = { version="0.11", features=["json"] }
+reqwest = { version="0.13.4", features=["json"] }
 
-sha2 = "0.10"
+sha2 = "0.11.0"
 
 rsa = "0.9"
 
-rand = "0.8"
+rand = "0.10.2"
 
 base64 = "0.22"
 
 clap = { version="4.4", features=["derive"] }
 
-colored = "2.1"
+colored = "3.1.1"
 
-dirs = "5.0"
+dirs = "6.0.0"
 
-zip = "0.6"
+zip = "8.6.0"
 
 chrono = "0.4"
 
 flate2 = "1.0"
 
-wasmtime = "16"
+wasmtime = "46.0.1"
 
-wasmer = "4.3"
+wasmer = "7.2.0"
 
-mlua = { version="0.9", features=["lua54", "vendored"] }
+mlua = { version="0.12.0", features=["lua54", "vendored"] }
 
 quickjs-rs = "0.4"
 
-boa = "0.19"
+boa = "0.13.1"
 
-rusqlite = { version="0.31", features=["bundled"] }
+rusqlite = { version="0.40.1", features=["bundled"] }
 
-minimp3 = "0.5"
+minimp3 = "0.6.1"
 
 cpal = "0.18"
 
-symphonia = "0.5"
+symphonia = "0.6.0"
 
-sdl2 = "0.36"
+sdl2 = "0.38.0"
 
 pest = "2.7"
 
 pest_derive = "2.7"
 
-dashmap = "5.5"
+dashmap = "6.2.1"
 
 async-trait = "0.1"
 

@@ -5,4 +5,4 @@ edition = "2024"
 
 [dependencies]
 aurora-core = { path = "../aurora-core" }
-crossterm = "0.28"
+crossterm = { workspace = true }
