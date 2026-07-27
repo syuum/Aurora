@@ -12,5 +12,3 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 image = { workspace = true }
 chrono = { workspace = true }
-thumbnailer = "0.1"
-ffmpeg-sys-next = "4.4"

@@ -1,4 +1,4 @@
-use aurora_core::error::Result;
+use aurora_core::error::{AuroraError, Result};
 use image::{ImageBuffer, Rgba};
 use std::path::Path;
 use tracing::info;
@@ -9,7 +9,8 @@ impl ImageProcessor {
     pub fn load_image(path: &Path) -> Result<ImageData> {
         info!("Loading image: {:?}", path);
 
-        let img = image::open(path)?;
+        let img = image::open(path)
+            .map_err(|e| AuroraError::Plugin(format!("failed to open image: {e}")))?;
         let rgba = img.to_rgba8();
 
         Ok(ImageData {
@@ -28,11 +29,12 @@ impl ImageProcessor {
             ))?;
 
         let resized = image::imageops::resize(&img, width, height, image::imageops::FilterType::Lanczos3);
+        let (out_width, out_height) = (resized.width(), resized.height());
 
         Ok(ImageData {
             data: resized.into_raw(),
-            width: resized.width(),
-            height: resized.height(),
+            width: out_width,
+            height: out_height,
         })
     }
 
@@ -51,10 +53,12 @@ impl ImageProcessor {
             _ => img.clone(),
         };
 
+        let (out_width, out_height) = (rotated.width(), rotated.height());
+
         Ok(ImageData {
             data: rotated.into_raw(),
-            width: rotated.width(),
-            height: rotated.height(),
+            width: out_width,
+            height: out_height,
         })
     }
 
@@ -67,11 +71,12 @@ impl ImageProcessor {
             ))?;
 
         let cropped = image::imageops::crop_imm(&img, x, y, width, height).to_image();
+        let (out_width, out_height) = (cropped.width(), cropped.height());
 
         Ok(ImageData {
             data: cropped.into_raw(),
-            width: cropped.width(),
-            height: cropped.height(),
+            width: out_width,
+            height: out_height,
         })
     }
 }

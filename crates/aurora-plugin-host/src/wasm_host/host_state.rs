@@ -1,4 +1,4 @@
-use wasmtime_wasi::preview1::WasiCtx;
+use wasmtime_wasi::p1::WasiP1Ctx;
 
 use aurora_core::EventBus;
 use aurora_plugin_sdk::Capability;
@@ -8,7 +8,7 @@ use aurora_plugin_sdk::Capability;
 /// Host関数(`aurora_notify`等)の実装内から
 /// Capability/EventBus/WASIコンテキストへアクセスできる。
 pub struct HostState {
-    pub wasi: WasiCtx,
+    pub wasi: WasiP1Ctx,
     pub plugin_id: String,
     pub granted: Vec<Capability>,
     pub event_bus: EventBus,

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use wasmtime::{Engine, Instance, Linker, Module, Store};
-use wasmtime_wasi::preview1::{WasiCtx, WasiCtxBuilder};
+use wasmtime::{Instance, Linker, Module, Store};
+use wasmtime_wasi::WasiCtxBuilder;
 
 use aurora_core::{Event, EventBus};
 use aurora_plugin_sdk::{Capability, PluginMetadata};
@@ -41,7 +41,7 @@ impl WasmPlugin {
         let wasi = WasiCtxBuilder::new()
             // Capabilityで許可されていない限り、標準入出力すら与えない
             // (最も厳格な既定値からスタートし、必要な分だけ緩める設計)
-            .build();
+            .build_p1();
 
         let host_state = HostState {
             wasi,
@@ -58,8 +58,8 @@ impl WasmPlugin {
 
         let mut linker: Linker<HostState> = Linker::new(&engine);
         
-        // `sync::add_to_linker` から `preview1::add_to_linker_sync` に修正します
-        wasmtime_wasi::preview1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi)
+        // wasmtime-wasi 46 系では preview1/sync モジュールは存在せず、p1 に統合されている
+        wasmtime_wasi::p1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi)
             .map_err(|e| HostError::LoadFailed(format!("wasi linker failed: {e}")))?;
         register_host_functions(&mut linker)
             .map_err(|e| HostError::LoadFailed(format!("host fn registration failed: {e}")))?;
@@ -250,7 +250,7 @@ mod tests {
         let engine = create_engine().unwrap();
         let module = Module::new(&engine, MINIMAL_WAT).unwrap();
 
-        let wasi = wasmtime_wasi::preview1::WasiCtxBuilder::new().build();
+        let wasi = wasmtime_wasi::WasiCtxBuilder::new().build_p1();
         let bus = EventBus::new(4);
         let host_state = HostState {
             wasi,
@@ -263,7 +263,7 @@ mod tests {
         store.set_fuel(DEFAULT_FUEL).unwrap();
 
         let mut linker: Linker<HostState> = Linker::new(&engine);
-            wasmtime_wasi::preview1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi).unwrap();
+        wasmtime_wasi::p1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi).unwrap();
         register_host_functions(&mut linker).unwrap();
 
         let instance = linker.instantiate(&mut store, &module).unwrap();
@@ -287,7 +287,7 @@ mod tests {
         let engine = create_engine().unwrap();
         let module = Module::new(&engine, INFINITE_LOOP_WAT).unwrap();
 
-        let wasi = wasmtime_wasi::sync::WasiCtxBuilder::new().build();
+        let wasi = wasmtime_wasi::WasiCtxBuilder::new().build_p1();
         let bus = EventBus::new(4);
         let host_state = HostState {
             wasi,
@@ -301,7 +301,7 @@ mod tests {
         store.set_fuel(1000).unwrap();
 
         let mut linker: Linker<HostState> = Linker::new(&engine);
-        wasmtime_wasi::sync::add_to_linker(&mut linker, |s: &mut HostState| &mut s.wasi).unwrap();
+        wasmtime_wasi::p1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi).unwrap();
         register_host_functions(&mut linker).unwrap();
 
         let instance = linker.instantiate(&mut store, &module).unwrap();
