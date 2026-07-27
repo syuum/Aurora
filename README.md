@@ -1,673 +1,209 @@
 # Aurora TDE - Terminal Desktop Environment
 
-![License](https://img.shields.io/badge/license-MIT%2FApache-blue)
-![Rust](https://img.shields.io/badge/rust-2024%20edition-orange)
-![Platform](https://img.shields.io/badge/platform-Linux%2FmacOS%2FWindows-brightgreen)
+Aurora is a terminal desktop environment written in Rust: multi-window
+management, a plugin system (Rust / Lua / JavaScript / WASM), a theme engine,
+and a set of built-in apps (explorer, dashboard, media player, markdown
+viewer, editor), all running inside a terminal.
 
-**Aurora TDE** is a next-generation Terminal Desktop Environment that brings GUI desktop experience to the terminal. It combines the simplicity of CLI with the power of a full-featured desktop environment, featuring plugin support, multi-window management, and multimedia capabilities.
+> **Status: early / work in progress.** Several crates below are functional
+> (`aurora-core`, `aurora-media`, `aurora-marketplace`, `aurora-plugin-host`),
+> while others (`aurora-shell`, `xtask`, and most of the app-level crates) are
+> still scaffolding — see [Current status](#current-status) for specifics
+> before assuming a feature works end-to-end.
 
-## 🎯 Features
+## Requirements
 
-- **Multi-Window Management**: Floating and tiling window layouts
-- **Plugin System**: Support for Rust, Lua, JavaScript, WASM
-- **Theme Engine**: Real-time theme switching with JSON configuration
-- **Workspace Management**: Save and restore entire workspace layouts
-- **Terminal Emulator**: Full PTY support with split and SSH capabilities
-- **Built-in Apps**: Explorer, Dashboard, Media Player, Markdown Viewer, Text Editor
-- **Event System**: Async pub/sub for plugin communication
-- **Plugin Marketplace**: Discover and install plugins easily
-- **SSH Remote**: Sync windows and theme over SSH
-- **Cross-Platform**: Windows, Linux, macOS support
+- **Rust**: a recent stable toolchain supporting the 2024 edition
+  (`rustup update stable`). Install via [rustup.rs](https://rustup.rs) if you
+  don't already have it.
+- **A C compiler / linker** (`cc`, or MSVC Build Tools on Windows): needed to
+  build vendored native dependencies (`mlua` with the `vendored` Lua build,
+  `rusqlite` with `bundled` SQLite, `git2`).
+- **SDL2 development libraries**: `sdl2` is a direct dependency without the
+  `bundled` feature, so the system SDL2 dev package must be installed and
+  discoverable by `pkg-config` / the linker.
+- **Audio dev libraries for `cpal`** (Linux only): ALSA development headers.
+  macOS/Windows use the native CoreAudio/WASAPI backends and need nothing
+  extra.
 
-## 📋 Requirements
+### Per-platform setup
 
-### Minimum
-
-- **Rust**: 1.80.0 or later (2024 edition)
-- **Cargo**: Latest stable
-- **Terminal**: 256-color support (recommended)
-
-### Recommended
-
-- **OS**: Linux (primary development)
-- **Display**: UTF-8 capable terminal
-- **GPU**: For optimal rendering performance
-
-### Per-Platform
-
-**Linux**
-- libxcb development libraries
-- pkg-config
-
-**macOS**
-- Xcode Command Line Tools
-- macOS 11.0+
-
-**Windows**
-- Windows 10+ with ConPTY support
-- Visual Studio Build Tools (optional, MSVC toolchain)
-
-## 🚀 Quick Start
-
-### 1. Clone Repository
+**Linux (Debian/Ubuntu)**
 
 ```bash
-git clone https://github.com/syuumaimikan/aurora-tde.git
-cd aurora-tde
+sudo apt-get update
+sudo apt-get install -y build-essential pkg-config libsdl2-dev libasound2-dev
 ```
 
-### 2. Build from Source
+**Linux (Fedora)**
 
 ```bash
-# Development build (faster compilation, slower runtime)
-cargo build
-
-# Release build (slower compilation, optimized runtime)
-cargo build --release
-```
-
-### 3. Run Aurora
-
-```bash
-# Using cargo
-cargo run --release
-
-# Or directly run the binary
-./target/release/aurora-app
-```
-
-### 4. First Launch
-
-On first launch, Aurora will:
-1. Create `~/.config/aurora/` directory structure
-2. Initialize default configuration
-3. Load built-in theme
-4. Create default workspace
-
-## 📁 Project Structure
-
-```
-aurora-tde/
-├── Cargo.toml                 # Workspace root
-├── Cargo.lock                 # Dependency lock file
-│
-├── aurora-core/               # Core types and event system
-│   ├── Cargo.toml
-│   └── src/
-│       ├── lib.rs
-│       ├── error.rs           # Error types and handling
-│       ├── event/
-│       │   ├── mod.rs         # Event system exports
-│       │   ├── bus.rs         # EventBus implementation
-│       │   └── types.rs       # Event type definitions
-│       └── types/
-│           ├── mod.rs
-│           ├── window.rs      # Window types and traits
-│           ├── theme.rs       # Theme configuration
-│           ├── plugin.rs      # Plugin metadata
-│           └── workspace.rs   # Workspace layout
-│
-├── aurora-renderer/           # Terminal rendering
-│   ├── Cargo.toml
-│   └── src/
-│
-├── aurora-wm/                 # Window manager
-│   ├── Cargo.toml
-│   └── src/
-│
-├── aurora-terminal/           # Terminal emulator
-│   ├── Cargo.toml
-│   └── src/
-│
-├── aurora-plugin-host/        # Plugin system
-│   ├── Cargo.toml
-│   └── src/
-│
-├── aurora-theme/              # Theme engine
-│   ├── Cargo.toml
-│   └── src/
-│
-├── aurora-marketplace/        # Plugin marketplace
-│   ├── Cargo.toml
-│   └── src/
-│
-├── aurora-cli/                # CLI tools
-│   ├── Cargo.toml
-│   └── src/
-│       └── main.rs            # aurora command
-│
-├── aurora-app/                # Main application
-│   ├── Cargo.toml
-│   └── src/
-│       └── main.rs            # Application entry point
-│
-├── ARCHITECTURE.md            # System design document
-├── CONTRIBUTING.md            # Contribution guidelines
-└── LICENSE                     # MIT/Apache-2.0
-```
-
-## 🛠️ Development Setup
-
-### 1. Install Dependencies
-
-**Ubuntu/Debian**
-```bash
-sudo apt-get install -y \
-  libxcb1 libxcb-render0 libxcb-shape0 libxcb-xfixes0 \
-  libxcb-xinerama0 libxcb-xrandr0 libxcb-xinput0 \
-  pkg-config build-essential
-```
-
-**Fedora**
-```bash
-sudo dnf install -y \
-  libxcb-devel xcb-util xcb-util-devel \
-  libxcb libxcb-renderutil \
-  pkg-config gcc
+sudo dnf install -y gcc pkg-config SDL2-devel alsa-lib-devel
 ```
 
 **macOS**
+
 ```bash
-brew install pkg-config
-xcode-select --install  # If not already installed
+xcode-select --install
+brew install sdl2 pkg-config
 ```
 
 **Windows**
-```powershell
-# Using scoop or chocolatey
-scoop install rustup msvc-runtime
-# Or download Visual Studio Build Tools
-```
 
-### 2. Setup Development Environment
+- Install the MSVC Build Tools (or the full Visual Studio) for the C/C++
+  toolchain.
+- Install SDL2 (e.g. via [vcpkg](https://github.com/microsoft/vcpkg):
+  `vcpkg install sdl2`) and make sure `SDL2.dll` / the SDL2 `lib`/`include`
+  paths are on `LIB`/`INCLUDE`, or set `SDL2_LIB_DIR` if you're using a
+  prebuilt SDL2 devel archive.
 
-```bash
-# Install Rust (if not already installed)
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# Add nightly toolchain (optional, for bleeding-edge features)
-rustup toolchain install nightly
-
-# Install development tools
-cargo install cargo-watch        # Auto-rebuild on file changes
-cargo install cargo-expand       # Expand macros for debugging
-cargo install cargo-flamegraph   # Performance profiling
-```
-
-### 3. Run Tests
+## Getting the code
 
 ```bash
-# Run all tests
+git clone <this-repository-url>
+cd Aurora
+```
+
+## Building
+
+```bash
+# Debug build (fast to compile, slower to run)
+cargo build --workspace
+
+# Release build (slower to compile, optimized)
+cargo build --workspace --release
+```
+
+This is a Cargo workspace (`resolver = "2"`) with all crates under
+`crates/*` plus `xtask`; `cargo build --workspace` builds everything in one
+pass.
+
+## Running
+
+The CLI (plugin marketplace management) is the crate with real, working
+subcommands today:
+
+```bash
+# via cargo, from the workspace root
+cargo run --bin aurora -- search "some-plugin"
+cargo run --bin aurora -- install <plugin-id>
+cargo run --bin aurora -- list --detailed
+cargo run --bin aurora -- remove <plugin-id>
+cargo run --bin aurora -- publish <manifest-path> --token <token> [--dry-run]
+
+# or, after a release build
+./target/release/aurora --help
+```
+
+`aurora-shell` (the terminal desktop shell itself) and `xtask` (intended for
+project automation) currently only print `Hello, world!` — there is no
+window manager / renderer loop to run yet.
+
+## Testing
+
+```bash
+# Whole workspace
 cargo test --workspace
 
-# Run tests with output
+# A single crate
+cargo test -p aurora-core
+
+# With output
 cargo test --workspace -- --nocapture
-
-# Run specific test
-cargo test --package aurora-core event_bus --lib
-
-# Run tests with coverage (requires tarpaulin)
-cargo tarpaulin --workspace --out Html
 ```
 
-### 4. Code Quality Checks
+## Project structure
 
-```bash
-# Format code
-cargo fmt --all
-
-# Check formatting
-cargo fmt --all -- --check
-
-# Lint with Clippy (must have 0 warnings!)
-cargo clippy --workspace -- -D warnings
-
-# Full audit
-cargo audit
+```
+Aurora/
+├── Cargo.toml                  # Workspace root — shared dependency versions
+├── Cargo.lock
+├── ARCHITECTURE.md             # System design notes
+├── xtask/                      # Project automation (stub)
+└── crates/
+    ├── aurora-core/            # Shared types, error handling, event bus
+    ├── aurora-renderer/        # Terminal rendering
+    ├── aurora-wm/              # Window manager
+    ├── aurora-terminal/        # Terminal emulator (PTY)
+    ├── aurora-plugin-sdk/      # Types shared with plugin authors
+    ├── aurora-plugin-host/     # Plugin runtime host (Rust/Lua/JS/WASM)
+    ├── aurora-marketplace/     # Plugin registry, search, download, publish
+    ├── aurora-media/           # Image/video/audio processing, thumbnails
+    ├── aurora-theme/           # Theme engine
+    ├── aurora-workspace/       # Workspace layout persistence
+    ├── aurora-security/        # Signing / permission primitives
+    ├── aurora-network/         # Networking helpers
+    ├── aurora-sync/            # SSH/remote sync
+    ├── aurora-ipc/             # Inter-process communication
+    ├── aurora-notification/    # Notification system
+    ├── aurora-settings/        # Configuration
+    ├── aurora-explorer/        # File explorer app
+    ├── aurora-dashboard/       # Dashboard app
+    ├── aurora-markdown/        # Markdown viewer app
+    ├── aurora-editor/          # Text editor app
+    ├── aurora-browser/         # In-terminal browser app
+    ├── aurora-lsp/             # Language server integration
+    ├── aurora-gpu/             # GPU rendering backend
+    ├── aurora-remote/          # Remote workspace features
+    ├── aurora-performance/     # Perf profiling helpers
+    ├── aurora-cli/             # `aurora` binary — plugin marketplace CLI
+    └── aurora-shell/           # `aurora-shell` binary — TDE entry point (stub)
 ```
 
-### 5. Watch Mode Development
-
-```bash
-# Auto-rebuild on changes
-cargo watch -x build
-
-# Auto-test on changes
-cargo watch -x test
-
-# Auto-check on changes
-cargo watch -x clippy
-```
-
-## 📚 Documentation
-
-### Module Documentation
-
-```bash
-# Generate and open documentation
-cargo doc --open
-
-# For specific crate
-cargo doc --package aurora-core --open
-```
-
-### Reading Code
-
-1. Start with `ARCHITECTURE.md` for system overview
-2. Read `aurora-core/src/lib.rs` for type definitions
-3. Explore `aurora-core/src/event/bus.rs` for event system
-4. Check test files (`#[cfg(test)]` modules) for usage examples
-
-## 🔌 Plugin Development
-
-### Create a Plugin (Rust)
-
-```bash
-# Create new plugin
-cargo new --lib plugins/my-plugin
-cd plugins/my-plugin
-
-# Add aurora-core dependency
-cargo add aurora-core
-```
-
-### Plugin Example
-
-```rust
-use aurora_core::plugin::{Plugin, PluginContext};
-
-pub struct MyPlugin;
-
-#[no_mangle]
-pub extern "C" fn create_plugin() -> Box<dyn Plugin> {
-    Box::new(MyPlugin)
-}
-
-impl Plugin for MyPlugin {
-    fn name(&self) -> &str {
-        "my-plugin"
-    }
-
-    fn initialize(&mut self, _ctx: &PluginContext) {
-        println!("Plugin initialized!");
-    }
-}
-```
-
-### Build and Test
-
-```bash
-# Build plugin
-cargo build --release
-
-# Test plugin
-cargo test
-
-# Install to Aurora
-aurora plugin install target/release/libmy_plugin.so
-```
-
-## 🚀 Command Line Usage
-
-### Aurora CLI
-
-```bash
-# Show version
-aurora --version
-
-# Show help
-aurora --help
-
-# Run with specific config
-aurora --config ~/.config/aurora/custom.toml
-
-# Verbose output
-aurora -vvv
-
-# Launch specific workspace
-aurora --workspace workspace-name
-```
-
-### Plugin Management
-
-```bash
-# List installed plugins
-aurora plugin list
-
-# Search marketplace
-aurora plugin search name
-
-# Install plugin
-aurora plugin install plugin-name
-# Or from repository
-aurora plugin install github:user/repo
-
-# Update plugin
-aurora plugin update plugin-name
-
-# Remove plugin
-aurora plugin remove plugin-name
-
-# Show plugin info
-aurora plugin info plugin-name
-```
-
-### Workspace Management
-
-```bash
-# List workspaces
-aurora workspace list
-
-# Create workspace
-aurora workspace create my-workspace
-
-# Delete workspace
-aurora workspace delete my-workspace
-
-# Export workspace
-aurora workspace export my-workspace > workspace.json
-
-# Import workspace
-aurora workspace import < workspace.json
-```
-
-## ⚙️ Configuration
-
-### Config File Location
-
-- **Linux/macOS**: `~/.config/aurora/`
-- **Windows**: `%APPDATA%\aurora\`
-
-### Main Configuration File
-
-**`config.toml`**
-```toml
-[core]
-theme = "default"
-language = "en"
-startup_workspace = "default"
-
-[ui]
-enable_animations = true
-frame_rate = 60
-window_border = "rounded"
-
-[plugins]
-auto_load = true
-sandbox_enabled = true
-
-[performance]
-gpu_rendering = true
-max_memory_mb = 512
-
-[dev]
-debug_mode = false
-log_level = "info"
-```
-
-### Theme Configuration
-
-**`themes/default.json`**
-```json
-{
-  "name": "default",
-  "version": "1.0.0",
-  "colors": {
-    "background": "#1e1e1e",
-    "foreground": "#e0e0e0",
-    "primary": "#007acc",
-    "accent": "#ff6b6b",
-    "success": "#4ec9b0",
-    "warning": "#dcdcaa",
-    "error": "#f48771"
-  },
-  "ui": {
-    "border_radius": 4,
-    "shadow_blur": 8,
-    "animation_duration": 200
-  }
-}
-```
-
-## 🧪 Testing
-
-### Running Tests
-
-```bash
-# All tests
-cargo test --workspace
-
-# Specific crate
-cargo test --package aurora-core
-
-# Specific module
-cargo test --lib event_bus
-
-# Integration tests
-cargo test --test '*'
-
-# With logging
-RUST_LOG=debug cargo test -- --nocapture
-```
-
-### Test Coverage
-
-```bash
-# Install tarpaulin
-cargo install cargo-tarpaulin
-
-# Generate coverage
-cargo tarpaulin --workspace --out Html --output-dir coverage
-
-# View coverage
-open coverage/index.html
-```
-
-## 📊 Performance Profiling
-
-### CPU Profiling
-
-```bash
-# Install flamegraph
-cargo install flamegraph
-
-# Profile application
-cargo flamegraph --bin aurora-app
-
-# View result
-open flamegraph.svg
-```
-
-### Memory Profiling
-
-```bash
-# Linux with valgrind
-valgrind --leak-check=full \
-  ./target/release/aurora-app
-
-# macOS with Instruments
-cargo instruments -t "Allocations" --release
-```
-
-## 🐛 Debugging
-
-### Enable Debug Logging
-
-```bash
-# RUST_LOG environment variable
-RUST_LOG=debug cargo run
-RUST_LOG=aurora_core=debug,aurora_wm=trace cargo run
-
-# Or in config
-[dev]
-log_level = "debug"
-```
-
-### GDB Debugging
-
-```bash
-# Build with debug info
-cargo build
-
-# Start GDB
-gdb ./target/debug/aurora-app
-
-# Common commands
-(gdb) run
-(gdb) backtrace
-(gdb) break main
-(gdb) continue
-```
-
-### LLDB Debugging (macOS)
-
-```bash
-# Start LLDB
-lldb ./target/debug/aurora-app
-
-# Common commands
-(lldb) run
-(lldb) bt
-(lldb) breakpoint set -n main
-(lldb) continue
-```
-
-## 🔄 Continuous Integration
-
-The project uses GitHub Actions for CI/CD:
-
-- **Tests**: Run on every push to main/develop
-- **Clippy**: Enforce zero warnings
-- **Formatting**: Check with `cargo fmt`
-- **Coverage**: Maintain minimum coverage
-
-## 📝 Contributing
-
-Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
-
-- Code style guidelines
-- Commit message format
-- Pull request process
-- Development workflow
-
-## 📦 Building Releases
-
-### Create Release Binary
-
-```bash
-# Build optimized release
-cargo build --release
-
-# Binary location
-./target/release/aurora-app
-
-# Create distribution archive
-tar czf aurora-x86_64-linux.tar.gz \
-  -C target/release aurora-app
-```
-
-### Cross-Compilation
-
-```bash
-# Install cross
-cargo install cross
-
-# Build for different target
-cross build --release --target x86_64-pc-windows-gnu
-cross build --release --target aarch64-unknown-linux-gnu
-cross build --release --target x86_64-apple-darwin
-```
-
-## 🗺️ Roadmap
-
-| Phase | Status | Focus |
-|-------|--------|-------|
-| 0 | ✅ In Progress | Core types, EventBus, Error handling |
-| 1 | 📋 Planned | ANSI renderer with differential drawing |
-| 2 | 📋 Planned | Window Manager (floating layout) |
-| 3 | 📋 Planned | Terminal emulator integration |
-| 4 | 📋 Planned | Theme engine + Workspace persistence |
-| 5 | 📋 Planned | Plugin host (Rust cdylib) |
-| 6 | 📋 Planned | Lua/JavaScript/WASM plugins |
-| 7 | 📋 Planned | Explorer, Dashboard apps |
-| 8 | 📋 Planned | Plugin marketplace |
-| 9 | 📋 Planned | SSH remote workspace |
-| 10 | 📋 Planned | GPU rendering, advanced media |
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed phase information.
-
-## 🆘 Troubleshooting
-
-### Build Issues
+## Current status
+
+Roughly, in order of how usable each area is today:
+
+- **Working**: `aurora-core` (error types, event bus), `aurora-media`
+  (image load/resize/rotate/crop + PNG thumbnail generation via the `image`
+  crate), `aurora-marketplace` (registry/search/download/cache/publish),
+  `aurora-plugin-host` (WASM plugin loading on `wasmtime` with fuel-limited
+  execution and capability gating), `aurora-cli` (the `aurora` binary's
+  subcommands).
+- **Stubbed / not yet implemented**: `aurora-shell` (no shell loop yet),
+  `xtask` (no automation yet), video thumbnail extraction in
+  `aurora-media` (frame extraction from video is a TODO — see the comment in
+  `crates/aurora-media/src/thumbnail.rs`), and most of the app-level crates
+  (`aurora-explorer`, `aurora-dashboard`, `aurora-markdown`, `aurora-editor`,
+  `aurora-browser`) which are early scaffolding per `ARCHITECTURE.md`'s
+  phased roadmap (see that file for the full phase breakdown).
+
+### Notable recent fixes
+
+- Removed unused `thumbnailer` and `ffmpeg-sys-next` dependencies from
+  `aurora-media` — they weren't referenced anywhere in the code but were
+  pulling in an incompatible old `image` version and, in `ffmpeg-sys-next`'s
+  case, requiring system FFmpeg dev libraries just to build.
+- Implemented `aurora-marketplace`'s `Downloader` type (was previously an
+  unresolved import — the file only contained a duplicate of `Repository`).
+- Updated `aurora-plugin-host`'s WASI integration from the removed
+  `wasmtime_wasi::preview1` / `wasmtime_wasi::sync` module paths to the
+  current `wasmtime_wasi::p1` API (`WasiCtxBuilder::build_p1()` +
+  `p1::add_to_linker_sync`), matching the `wasmtime-wasi` version pinned in
+  the workspace.
+
+## Troubleshooting
 
 **"error: linker `cc` not found"**
-```bash
-# Ubuntu/Debian
-sudo apt-get install build-essential
+Install the platform build tools listed under [Requirements](#requirements)
+(`build-essential` on Debian/Ubuntu, Xcode Command Line Tools on macOS, MSVC
+Build Tools on Windows).
 
-# macOS
-xcode-select --install
+**SDL2-related linker errors**
+Confirm SDL2 dev libraries are installed and discoverable — on Linux,
+`pkg-config --libs sdl2` should print flags rather than an error; on Windows,
+double-check `LIB`/`INCLUDE` (or `SDL2_LIB_DIR`) point at the SDL2 devel
+archive you downloaded.
 
-# Windows
-# Install Visual Studio Build Tools
-```
+**Multiple versions of a crate in the dependency graph**
+If you see a "mismatched types ... there are multiple different versions of
+crate X" error, run `cargo tree -i <crate-name>` to see which dependency is
+pulling in the conflicting version, then either bump/pin it in the relevant
+crate's `Cargo.toml`, or use a `[patch.crates-io]` entry in the workspace
+root `Cargo.toml` to force a single version.
 
-**"error: could not find native static library"**
-```bash
-# Reinstall system dependencies
-# Ubuntu
-sudo apt-get install --reinstall libxcb-devel
+## License
 
-# Then clean and rebuild
-cargo clean
-cargo build --release
-```
-
-### Runtime Issues
-
-**"Terminal rendering looks corrupted"**
-- Ensure terminal supports 256 colors: `echo $TERM`
-- Try: `export TERM=xterm-256color`
-- Update terminal emulator to latest version
-
-**"Plugin failed to load"**
-- Check plugin compatibility: `aurora plugin info plugin-name`
-- Enable debug logging: `RUST_LOG=debug aurora`
-- Check plugin permissions: `ls -la ~/.config/aurora/plugins/`
-
-**"High CPU usage"**
-- Reduce frame rate in config: `frame_rate = 30`
-- Disable GPU rendering: `gpu_rendering = false`
-- Check active plugins: `aurora plugin list`
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/syuumaimikan/aurora-tde/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/syuumaimikan/aurora-tde/discussions)
-- **Wiki**: [GitHub Wiki](https://github.com/syuumaimikan/aurora-tde/wiki)
-
-## 📄 License
-
-This project is dual-licensed under:
-
-- **MIT License** - See [LICENSE-MIT](LICENSE-MIT)
-- **Apache License 2.0** - See [LICENSE-APACHE](LICENSE-APACHE)
-
-You may choose either license for your use of this project.
-
-## 🙏 Acknowledgments
-
-- Inspired by VSCode, Windows 11, KDE Plasma, and Hyprland
-- Built with the Rust community's excellent ecosystem
-- Special thanks to all contributors and users
-
-## 🔗 Related Projects
-
-- [Tauri](https://tauri.app/) - Desktop app framework
-- [Ratatui](https://github.com/ratatui-org/ratatui) - TUI framework
-- [Bevy](https://bevyengine.org/) - Game engine (potential GPU rendering)
-- [Wgpu](https://wgpu.rs/) - Graphics library
-
----
-
-**Let's build the future of terminal environments together!** 🚀
+The workspace declares `license = "MIT"` in `Cargo.toml`, but no `LICENSE`
+file is committed yet — add one before treating this as truly MIT-licensed
+for external use.
