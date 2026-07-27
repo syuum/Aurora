@@ -1,4 +1,4 @@
-use wasmtime_wasi::WasiCtx;
+use wasmtime_wasi::preview1::WasiCtx;
 
 use aurora_core::EventBus;
 use aurora_plugin_sdk::Capability;

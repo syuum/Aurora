@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use wasmtime::{Engine, Instance, Linker, Module, Store};
-use wasmtime_wasi::{sync::WasiCtxBuilder, WasiCtx};
+use wasmtime_wasi::preview1::{WasiCtx, WasiCtxBuilder};
 
 use aurora_core::{Event, EventBus};
 use aurora_plugin_sdk::{Capability, PluginMetadata};
@@ -9,7 +9,7 @@ use aurora_plugin_sdk::{Capability, PluginMetadata};
 use crate::error::{HostError, Result};
 use crate::wasm_host::bindings::register_host_functions;
 use crate::wasm_host::host_state::HostState;
-use crate::wasm_host::sandbox::{create_engine, DEFAULT_FUEL};
+use crate::wasm_host::sandbox::{DEFAULT_FUEL, create_engine};
 
 /// WASMで書かれた1プラグインのランタイム状態。
 /// `Store<HostState>`が実行ごとの状態(WASI, Capability, EventBus)を保持し、
@@ -57,7 +57,9 @@ impl WasmPlugin {
             .map_err(|e| HostError::LoadFailed(format!("set_fuel failed: {e}")))?;
 
         let mut linker: Linker<HostState> = Linker::new(&engine);
-        wasmtime_wasi::sync::add_to_linker(&mut linker, |s: &mut HostState| &mut s.wasi)
+        
+        // `sync::add_to_linker` から `preview1::add_to_linker_sync` に修正します
+        wasmtime_wasi::preview1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi)
             .map_err(|e| HostError::LoadFailed(format!("wasi linker failed: {e}")))?;
         register_host_functions(&mut linker)
             .map_err(|e| HostError::LoadFailed(format!("host fn registration failed: {e}")))?;
@@ -68,7 +70,12 @@ impl WasmPlugin {
 
         let metadata = Self::extract_metadata(&mut store, &instance, &path, plugin_id)?;
 
-        Ok(Self { store, instance, metadata, path })
+        Ok(Self {
+            store,
+            instance,
+            metadata,
+            path,
+        })
     }
 
     /// WASMモジュールは規約として `aurora_metadata_version` (i32 export, 例: 010200 = 1.2.0)
@@ -89,8 +96,9 @@ impl WasmPlugin {
             .map(decode_version)
             .unwrap_or_else(|| "0.1.0".to_string());
 
-        let version = semver::Version::parse(&version)
-            .map_err(|_| HostError::LoadFailed(format!("{}: invalid version export", path.display())))?;
+        let version = semver::Version::parse(&version).map_err(|_| {
+            HostError::LoadFailed(format!("{}: invalid version export", path.display()))
+        })?;
 
         Ok(PluginMetadata {
             id: plugin_id.clone(),
@@ -122,7 +130,10 @@ impl WasmPlugin {
 
     fn call_export_no_args(&mut self, name: &str) -> Result<()> {
         self.refuel()?;
-        let Ok(func) = self.instance.get_typed_func::<(), ()>(&mut self.store, name) else {
+        let Ok(func) = self
+            .instance
+            .get_typed_func::<(), ()>(&mut self.store, name)
+        else {
             return Ok(()); // export未定義なら何もしない(フックは任意)
         };
         func.call(&mut self.store, ()).map_err(|e| {
@@ -143,10 +154,16 @@ impl WasmPlugin {
         let json = serde_json::to_string(event).unwrap_or_default();
         let bytes = json.as_bytes();
 
-        let Ok(alloc) = self.instance.get_typed_func::<i32, i32>(&mut self.store, "alloc") else {
+        let Ok(alloc) = self
+            .instance
+            .get_typed_func::<i32, i32>(&mut self.store, "alloc")
+        else {
             return Ok(()); // Guestがalloc/on_eventを実装していない場合はスキップ
         };
-        let Ok(on_event) = self.instance.get_typed_func::<(i32, i32), ()>(&mut self.store, "on_event") else {
+        let Ok(on_event) = self
+            .instance
+            .get_typed_func::<(i32, i32), ()>(&mut self.store, "on_event")
+        else {
             return Ok(());
         };
 
@@ -219,7 +236,10 @@ mod tests {
     }
 
     fn uuid_like() -> u64 {
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos() as u64
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos() as u64
     }
 
     #[test]
@@ -230,7 +250,7 @@ mod tests {
         let engine = create_engine().unwrap();
         let module = Module::new(&engine, MINIMAL_WAT).unwrap();
 
-        let wasi = wasmtime_wasi::sync::WasiCtxBuilder::new().build();
+        let wasi = wasmtime_wasi::preview1::WasiCtxBuilder::new().build();
         let bus = EventBus::new(4);
         let host_state = HostState {
             wasi,
@@ -243,7 +263,7 @@ mod tests {
         store.set_fuel(DEFAULT_FUEL).unwrap();
 
         let mut linker: Linker<HostState> = Linker::new(&engine);
-        wasmtime_wasi::sync::add_to_linker(&mut linker, |s: &mut HostState| &mut s.wasi).unwrap();
+            wasmtime_wasi::preview1::add_to_linker_sync(&mut linker, |s: &mut HostState| &mut s.wasi).unwrap();
         register_host_functions(&mut linker).unwrap();
 
         let instance = linker.instantiate(&mut store, &module).unwrap();
@@ -285,7 +305,9 @@ mod tests {
         register_host_functions(&mut linker).unwrap();
 
         let instance = linker.instantiate(&mut store, &module).unwrap();
-        let on_load = instance.get_typed_func::<(), ()>(&mut store, "on_load").unwrap();
+        let on_load = instance
+            .get_typed_func::<(), ()>(&mut store, "on_load")
+            .unwrap();
 
         // Fuel切れでErr(trap)になるはず = 無限ループがハングせず強制終了する
         assert!(on_load.call(&mut store, ()).is_err());

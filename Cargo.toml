@@ -37,7 +37,7 @@ ratatui = "0.30.2"
 
 crossterm = "0.29"
 
-image = "0.23.0"
+image = "0.25.10"
 
 walkdir = "2"
 

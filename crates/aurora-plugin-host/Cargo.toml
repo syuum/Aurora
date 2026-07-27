@@ -18,4 +18,4 @@ boa_runtime = "0.21.1"
 wasmtime = "46.0.1"
 wasi-common = "46.0.1"
 wasm-bindgen = "0.2"
-wasmtime-wasi = "46.0.1"
+wasmtime-wasi = { version = "46.0.1", features = ["p1"] }
